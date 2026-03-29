@@ -1,0 +1,55 @@
+# DeepEval Service Configuration
+# ──────────────────────────────────────────────────────────
+# Controls which LLM provider is used as the evaluation judge.
+# Switch providers at runtime via PUT /config/provider or edit this file.
+#
+# All API keys come from environment variables (see .env).
+# Never put real keys in this file.
+
+# Active judge provider: openrouter | zai | openai | ollama
+active_provider: openrouter
+
+providers:
+  openrouter:
+    api_key: ${OPENROUTER_API_KEY}
+    model: "anthropic/claude-sonnet-4"
+    base_url: "https://openrouter.ai/api/v1"
+    temperature: 0
+    cost_per_input_token: 0.000003
+    cost_per_output_token: 0.000015
+
+  zai:
+    api_key: ${ZAI_API_KEY}
+    model: "glm-5.1"
+    base_url: "https://api.z.ai/api/coding/paas/v4"
+    temperature: 0
+    extra_headers: {}
+
+  openai:
+    api_key: ${OPENAI_API_KEY}
+    model: "gpt-4.1"
+    temperature: 0
+
+  ollama:
+    model: "deepseek-r1:8b"
+    base_url: "http://host.docker.internal:11434/v1"
+    api_key: "ollama"
+
+# Evaluation defaults
+defaults:
+  threshold: 0.7
+  max_retries: 3
+  timeout: 120
+  parallel_workers: 4
+
+# Test suites — named references to test files
+test_suites:
+  provider_eval:
+    path: "tests/test_provider_eval.py"
+    description: "Provider router + judge model quality (container-friendly)"
+  vault_agent:
+    path: "tests/test_agent_eval.py"
+    description: "Agent knowledge quality metrics"
+  vault_pipeline:
+    path: "tests/test_smoke.py"
+    description: "Pipeline CLI smoke tests"
